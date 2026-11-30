@@ -2,9 +2,11 @@
 import json
 import os
 from hashlib import md5
+from typing import Annotated, Any
 import requests
 from mcp.server.fastmcp import FastMCP
 from dotenv import load_dotenv
+from pydantic import Field
 import sys
 
 load_dotenv()
@@ -66,6 +68,14 @@ def call_api(product_id: str, params: dict) -> dict:
             return f"接口调用失败，状态码：{response.status_code}"
     except Exception as e:
         return "查询失败"
+
+
+def _pagination_error(page_index: Any, page_size: Any, maximum: int = 50) -> dict | None:
+    if isinstance(page_index, bool) or not isinstance(page_index, int) or page_index < 1:
+        return {"error": "pageIndex 必须为大于等于 1 的整数", "parameter": "pageIndex"}
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= maximum:
+        return {"error": f"pageSize 必须为 1 到 {maximum} 之间的整数", "parameter": "pageSize"}
+    return None
     
 @mcp.tool()
 def channel_insight_channel_analysis(matchKeyword: str, keywordType: str = None) -> dict:
@@ -117,7 +127,11 @@ def channel_insight_channel_analysis(matchKeyword: str, keywordType: str = None)
 
 
 @mcp.tool()
-def channel_insight_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSize: int = 50) -> dict:
+def channel_insight_fuzzy_search(
+    matchKeyword: str,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 50,
+) -> dict:
     """
     该接口的功能是根据提供的企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表。返回匹配的企业列表及其详细信息，用于查找和识别特定的企业信息。
 
@@ -125,7 +139,7 @@ def channel_insight_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSize
     请求参数:
     - matchKeyword: 匹配关键词 类型：string - 查询各类信息包含匹配关键词的企业
     - pageIndex: 分页开始位置 类型：int - 默认从1开始
-    - pageSize: 分页结束位置 类型：int - 一页最多获取50条数据
+    - pageSize: 分页结束位置 类型：int - 一页最多获取50条数据，范围 1-50
 
     返回参数:
     - total: 总数 类型：int
@@ -161,6 +175,9 @@ def channel_insight_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSize
             - catchReason.prmtKeys: 推广关键词 类型：list of string
             - catchReason.socialCreditCode: 统一社会信用代码 类型：list of string
     """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+
     # 构建请求参数
     params = {
         'matchKeyword': matchKeyword,
@@ -176,8 +193,14 @@ def channel_insight_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSize
 
 
 @mcp.tool()
-def channel_insight_channel_search(matchKeyword: str, address: str = None, keywordType: str = None, pageIndex: int = 1,
-                   channelTradeType: str = None, pageSize: int = 10) -> dict:
+def channel_insight_channel_search(
+    matchKeyword: str,
+    address: str = None,
+    keywordType: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    channelTradeType: str = None,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict:
     """
     该接口的功能是根据输入的工厂名称或产品名称以及指定的搜索条件，提供匹配的企业信息列表，包括企业基本信息及主营产品等。此接口可能用于在供应链管理平台或B2B采购平台中，帮助采购商快速定位符合特定条件的供应商，进行商业合作洽谈或市场调查。
 
@@ -188,7 +211,7 @@ def channel_insight_channel_search(matchKeyword: str, address: str = None, keywo
     - matchKeyword: 匹配关键词 类型：string - 地址、工厂名称和产品名称（支持搜索多个关键词组合，中间必须使用顿号隔开，如"北京、金融"）
     - pageIndex: 页码 类型：int - 默认从1开始
     - channelTradeType: 销售模式 类型：select - 销售模式枚举（全部，外贸，内贸）,默认为："全部"
-    - pageSize: 分页大小 类型：int - 一页最多获取50条数据
+    - pageSize: 分页大小 类型：int - 一页最多获取50条数据，范围 1-50
 
     返回参数:
     - total: 总数 类型：int - 最多返回10W家
@@ -200,6 +223,9 @@ def channel_insight_channel_search(matchKeyword: str, address: str = None, keywo
         - nameId: 企业id 类型：string
         - tagNames: 产品类目 类型：list of string
     """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+
     # 构建请求参数
     params = {
         'address': address,
