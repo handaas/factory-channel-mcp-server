@@ -60,13 +60,20 @@ def call_api(product_id: str, params: dict) -> dict:
     # 调用API
     url = f'https://console.handaas.com/api/v1/integrator/call_api/{INTEGRATOR_ID}'
     try:
-        response = requests.post(url, data=call_params)
+        response = requests.post(url, data=call_params, timeout=30)
         if response.status_code == 200:
-            response_json = response.json()
+            try:
+                response_json = response.json()
+            except ValueError:
+                return "查询失败：上游返回非 JSON 响应"
+            if not isinstance(response_json, dict):
+                return "查询失败：上游返回非对象响应"
             return response_json.get("data", None) or response_json.get("msgCN", None) or response_json
         else:
             return f"接口调用失败，状态码：{response.status_code}"
-    except Exception as e:
+    except requests.Timeout:
+        return "查询失败：上游请求超时"
+    except Exception:
         return "查询失败"
 
 
@@ -241,6 +248,76 @@ def channel_insight_channel_search(
 
     # 调用API
     return call_api('66b71b498dd25dbfbe8b0acd', params)
+
+
+@mcp.tool()
+def channel_insight_enterprise_customers(
+    matchKeyword: str,
+    keywordType: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict:
+    """
+    查询企业关联下游客户列表（product_id=66bf124bf134a4c21b4fc2da）。
+
+    请求参数:
+    - matchKeyword: 企业名称/ID/信用代码/注册号
+    - keywordType: 主体类型枚举（name/nameId/regNumber/socialCreditCode）
+    - pageIndex: 页码（从1开始）
+    - pageSize: 每页条数（1-50）
+    """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+    params = {
+        "matchKeyword": matchKeyword,
+        "keywordType": keywordType,
+        "pageIndex": pageIndex,
+        "pageSize": pageSize,
+    }
+    return call_api("66bf124bf134a4c21b4fc2da", {k: v for k, v in params.items() if v is not None})
+
+
+@mcp.tool()
+def channel_insight_enterprise_suppliers(
+    matchKeyword: str,
+    keywordType: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 10,
+) -> dict:
+    """
+    查询企业关联上游供应商列表（product_id=66bf124bf134a4c21b4fc2b8）。
+
+    请求参数:
+    - matchKeyword: 企业名称/ID/信用代码/注册号
+    - keywordType: 主体类型枚举（name/nameId/regNumber/socialCreditCode）
+    - pageIndex: 页码（从1开始）
+    - pageSize: 每页条数（1-50）
+    """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+    params = {
+        "matchKeyword": matchKeyword,
+        "keywordType": keywordType,
+        "pageIndex": pageIndex,
+        "pageSize": pageSize,
+    }
+    return call_api("66bf124bf134a4c21b4fc2b8", {k: v for k, v in params.items() if v is not None})
+
+
+@mcp.tool()
+def channel_insight_business_relation_graph(
+    matchKeyword: str,
+    keywordType: str = None,
+) -> dict:
+    """
+    查询企业经营关系图谱（product_id=66bf124bf134a4c21b4fc30b），返回上下游关联生态网络。
+
+    请求参数:
+    - matchKeyword: 企业名称/ID/信用代码/注册号
+    - keywordType: 主体类型枚举
+    """
+    params = {"matchKeyword": matchKeyword, "keywordType": keywordType}
+    return call_api("66bf124bf134a4c21b4fc30b", {k: v for k, v in params.items() if v is not None})
 
 
 if __name__ == "__main__":

@@ -21,6 +21,8 @@ class PaginationTests(TestCase):
     TOOLS: tuple[tuple[str, dict[str, Any], str, int], ...] = (
         ("channel_insight_fuzzy_search", {"matchKeyword": "测试企业"}, "675cea1f0e009a9ea37edaa1", 50),
         ("channel_insight_channel_search", {"matchKeyword": "测试产品"}, "66b71b498dd25dbfbe8b0acd", 50),
+        ("channel_insight_enterprise_customers", {"matchKeyword": "测试企业"}, "66bf124bf134a4c21b4fc2da", 50),
+        ("channel_insight_enterprise_suppliers", {"matchKeyword": "测试企业"}, "66bf124bf134a4c21b4fc2b8", 50),
     )
 
     def test_pagination_bounds_and_validation(self) -> None:
