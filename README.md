@@ -10,6 +10,9 @@
 - 🌍 同行业对比分析
 - 📈 渠道效率分析
 
+- 🤝 企业下游客户列表查询
+- 🏭 企业上游供应商列表查询
+- 🕸️ 企业经营关系图谱查询
 
 ## 环境要求
 
@@ -180,6 +183,48 @@ python server/mcp_server.py streamable-http
   - `tagNames`: 产品类目
   - `regCapital`: 注册资本
 
+### 4. channel_insight_enterprise_customers
+**功能**: 企业下游客户列表查询
+
+分页查询企业关联的下游客户列表。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码
+- `pageIndex` (可选): 页码 - 从1开始，默认1
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据，默认10
+
+**返回值**:
+- `total`: 总数
+- `resultList`: 下游客户明细列表
+
+### 5. channel_insight_enterprise_suppliers
+**功能**: 企业上游供应商列表查询
+
+分页查询企业关联的上游供应商列表。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码
+- `pageIndex` (可选): 页码 - 从1开始，默认1
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据，默认10
+
+**返回值**:
+- `total`: 总数
+- `resultList`: 上游供应商明细列表
+
+### 6. channel_insight_business_relation_graph
+**功能**: 企业经营关系图谱查询
+
+查询企业上下游经营关系图谱及关联生态网络。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码
+
+**返回值**:
+- 企业上下游经营关系图谱节点与关联列表
+
 ## 使用场景
 
 1. **渠道优化**: 企业优化销售渠道布局和管理，制定渠道发展策略
@@ -211,3 +256,12 @@ python server/mcp_server.py streamable-http
 6. 搜索一下主营"手机配件"的渠道企业，主要分布在哪些地区？
 7. 找一下做外贸销售的企业有哪些？注册资本都是多少？
 8. 广东省有哪些做内贸的渠道商？产品类目都有什么？
+
+### channel_insight_enterprise_customers (企业下游客户列表查询)
+1. 查询某制造企业的主要下游客户名单
+
+### channel_insight_enterprise_suppliers (企业上游供应商列表查询)
+1. 查询某制造企业的上游供应商列表
+
+### channel_insight_business_relation_graph (企业经营关系图谱查询)
+1. 查询某企业的上下游经营关系图谱
