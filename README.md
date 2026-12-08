@@ -13,6 +13,10 @@
 - 🤝 企业下游客户列表查询
 - 🏭 企业上游供应商列表查询
 - 🕸️ 企业经营关系图谱查询
+- 🏢 企业工商照面、简介与标签查询
+- 👥 企业主要人员（董监高）信息查询
+- 🕸️ 企业四级股权与对外投资穿透图谱
+- ⚖️ 企业法律诉讼风险概况核查
 
 ## 环境要求
 
@@ -114,6 +118,21 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **10 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `channel_insight_fuzzy_search` | 关键词查询企业 | 按企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表 |
+| 2 | `channel_insight_channel_analysis` | 企业渠道统计分析 | 对指定企业进行渠道统计分析，输出企业在同行业中的资金实力、品牌影响力、注册资本和销售实力等多方… |
+| 3 | `channel_insight_channel_search` | 渠道搜索 | 根据输入的工厂名称或产品名称以及指定的搜索条件，提供匹配的企业信息列表，包括企业基本信息及主营产品等 |
+| 4 | `channel_insight_enterprise_customers` | 企业客户列表 | 查询企业关联下游客户列表 |
+| 5 | `channel_insight_enterprise_suppliers` | 企业供应商列表 | 查询企业关联上游供应商列表 |
+| 6 | `channel_insight_business_relation_graph` | 企业经营关系图谱 | 查询企业经营关系图谱，返回上下游关联生态网络 |
+| 7 | `channel_insight_enterprise_base_info` | 工商照面 | 获取企业工商登记信息、企业简介与业务标签，识别主营业务方向 |
+| 8 | `channel_insight_enterprise_main_person_info` | 主要人员 | 查询工商公示的法定代表人、董事、监事与高级管理人员任职清单 |
+| 9 | `channel_insight_four_level_graph` | 企业四级图谱 | 一次性获取向上四级股东与向下四级对外投资结构，辅助关联关系排查 |
+| 10 | `channel_insight_litigation_risk_profile` | 法律诉讼风险概况 | 汇总法院公告、立案、开庭、裁判文书、被执行人、失信与限高等诉讼风险记录 |
 
 ### 1. channel_insight_fuzzy_search
 **功能**: 企业关键词模糊查询
@@ -224,6 +243,59 @@ python server/mcp_server.py streamable-http
 
 **返回值**:
 - 企业上下游经营关系图谱节点与关联列表
+
+### 7. channel_insight_enterprise_base_info
+**功能**: 工商照面
+
+输入企业全称查询工商登记照面信息、企业简介和业务标签，用于核验企业基础注册属性及识别主营业务方向。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- `base_info`: 企业工商登记基础信息（统一社会信用代码、法定代表人、注册资本、成立日期、所属行业、经营范围与登记状态等）
+- `desc`: 企业简介
+- `tag`: 企业业务标签列表
+
+### 8. channel_insight_enterprise_main_person_info
+**功能**: 主要人员
+
+查询企业工商公示的主要人员信息，返回董事、监事、经理及其他高级管理人员姓名与职务，用于高管交叉任职与关联核查。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- 企业主要人员列表（含人员姓名、职务名称与关联主体标识等）
+
+### 9. channel_insight_four_level_graph
+**功能**: 企业四级图谱
+
+一次性查询企业向上四级股东（工商公示及最新公示）与向下四级对外投资穿透图谱，用于集团股权结构梳理与关联主体核查。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+
+**返回值**:
+- `calHolderList`: 工商公示股东多级穿透树
+- `calStockHolderList`: 最新公示股东多级穿透树
+- `calInvestList`: 对外投资多级穿透树
+- `isHolderOverLength` / `isInvestOverLength`: 列表是否超长截断标记
+
+### 10. channel_insight_litigation_risk_profile
+**功能**: 法律诉讼风险概况
+
+查询企业法律诉讼风险概况，汇总法院公告、立案公告、开庭公告、裁判文书、被执行人、失信被执行人及限制高消费等统计与明细。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回值**:
+- `courtAnnouncementCount` / `filingCount` / `courtHearingCount`: 法院公告、立案与开庭统计
+- `judgmentCount` / `executedCount` / `dishonestCount` / `highConsumptionCount`: 裁判文书、被执行、失信与限高统计
+- 各类司法涉诉记录列表与风险概况明细
 
 ## 使用场景
 
